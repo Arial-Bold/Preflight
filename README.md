@@ -77,4 +77,5 @@ java -jar build/app/preflight.jar --seal GAME "Propeller Arena source" src/main/
 
 Propeller Arena belongs to Sega. This project is not connected with Sega or AM2, and neither has approved it. The app's own code is under the MIT licence (`LICENSE`); the libraries it uses are listed in `docs/THIRD-PARTY.md`.
 
-Decompilation and app by Arial-Bold on GitHub.
+Arial-Bold directed the project, and the code was written with Claude.
+
