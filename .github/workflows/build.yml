@@ -48,12 +48,12 @@ jobs:
           java-version: "17"
           check-latest: true
           architecture: aarch64
-      - name: Java for this Mac
+      # 17.0.17 is the last Java 17 that is built for Macs older than macOS 11 (from 17.0.18 on it needs 11), so it stays at that one.
+      - name: Java for Intel (goes into that app, and builds both)
         uses: actions/setup-java@v5
         with:
-          distribution: corretto
-          java-version: "17"
-          check-latest: true
+          distribution: zulu
+          java-version: "17.0.17"
           architecture: x64
       - name: Build both apps
         run: bash packaging/build.sh both "${{ steps.arm.outputs.path }}"
