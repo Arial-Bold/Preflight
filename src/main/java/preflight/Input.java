@@ -10,11 +10,16 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Enumeration;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
+import java.util.zip.ZipInputStream;
 
 /** What the person gives: the archive the game came in, a .gdi, its folder or the data track itself. */
 final class Input {
@@ -43,23 +48,28 @@ final class Input {
     /** The data track as a file: the one given, or unpacked to `tmp`. */
     static File track(File in, File tmp, Job job) throws IOException, Job.Problem {
         String n = in.getName().toLowerCase(Locale.ROOT);
-        if (in.isDirectory()) return inFolder(in);
+        if (in.isDirectory()) return inFolder(in, tmp, job);
         if (n.endsWith(".gdi")) return fromGdi(in);
-        if (n.endsWith(".7z")) return from7z(in, tmp, job);
-        if (n.endsWith(".zip")) return fromZip(in, tmp, job);
-        return in;
+        if (!archive(n)) return in;
+        if (!unpack(in, in.getName(), tmp, job, 1)) throw nothing(in);
+        return tmp;
     }
 
-    private static File inFolder(File dir) throws Job.Problem {
-        File[] l = dir.listFiles();
-        if (l != null) {
-            for (File f : l) if (f.isFile() && TRACK3.matcher(f.getName()).matches()) return f;
-            for (File f : l) if (f.isDirectory()) {              // one level down: archives often unpack into a folder of their own
-                File[] m = f.listFiles();
-                if (m != null) for (File g : m) if (g.isFile() && TRACK3.matcher(g.getName()).matches()) return g;
-            }
+    private static File inFolder(File dir, File tmp, Job job) throws IOException, Job.Problem {
+        List<File> places = new ArrayList<>(List.of(dir)), archives = new ArrayList<>();
+        for (File f : list(dir)) if (f.isDirectory()) places.add(f);        // one level down: archives often unpack into a folder of their own
+        for (File d : places) for (File f : list(d)) {
+            if (f.isFile() && TRACK3.matcher(f.getName()).matches()) return f;
+            if (f.isFile() && archive(f.getName())) archives.add(f);
         }
+        archives.sort(Comparator.comparingLong(File::length).reversed());
+        for (File f : archives) if (unpack(f, f.getName(), tmp, job, 1)) return tmp;
         throw new Job.Problem("There is no track03.bin in " + dir.getName() + ".", GIVE);
+    }
+
+    private static File[] list(File dir) {
+        File[] l = dir.listFiles();
+        return l == null ? new File[0] : l;
     }
 
     private static File fromGdi(File gdi) throws IOException, Job.Problem {
@@ -75,42 +85,96 @@ final class Input {
         throw new Job.Problem("This .gdi has no data track at sector 45000.", GIVE);
     }
 
-    private static File from7z(File in, File tmp, Job job) throws IOException, Job.Problem {
-        try (SevenZFile z = SevenZFile.builder().setFile(in).get()) {
-            SevenZArchiveEntry best = null;
-            for (SevenZArchiveEntry e : z.getEntries())
-                if (!e.isDirectory() && e.getName() != null && (best == null || better(e.getName(), e.getSize(), best.getName(), best.getSize()))) best = e;
-            if (best == null || !usable(best.getName())) throw nothing(in);
-            try (InputStream s = z.getInputStream(best)) { copy(s, best.getSize(), tmp, job); }
+    /** One file in an archive, whatever kind of archive that is. */
+    private record Item(String name, long size, Source source) {
+        boolean track3() { return TRACK3.matcher(base(name)).matches(); }
+    }
+    private interface Source { InputStream open() throws IOException; }
+
+    /**
+     * Unpacks the data track from an archive to `tmp`: track03 if there is one, else what is in an archive inside this one (the game is
+     * also shared as a .zip in a .7z), else the largest track. False if there is none of these.
+     */
+    private static boolean unpack(File in, String name, File tmp, Job job, int depth) throws IOException, Job.Problem {
+        try {
+            if (in.getName().toLowerCase(Locale.ROOT).endsWith(".7z")) try (SevenZFile z = SevenZFile.builder().setFile(in).get()) {
+                List<Item> l = new ArrayList<>();
+                for (SevenZArchiveEntry e : z.getEntries())
+                    if (!e.isDirectory() && e.hasStream() && e.getName() != null) l.add(new Item(e.getName(), e.getSize(), () -> z.getInputStream(e)));
+                return unpack(l, tmp, job, depth);
+            }
+            try (ZipFile z = new ZipFile(in, StandardCharsets.ISO_8859_1)) {
+                List<Item> l = new ArrayList<>();
+                for (Enumeration<? extends ZipEntry> i = z.entries(); i.hasMoreElements(); ) {
+                    ZipEntry e = i.nextElement();
+                    if (!e.isDirectory()) l.add(new Item(e.getName(), e.getSize(), () -> z.getInputStream(e)));
+                }
+                return unpack(l, tmp, job, depth);
+            }
         } catch (org.apache.commons.compress.PasswordRequiredException e) {
             throw new Job.Problem("This archive has a password.", "Unpack it first, then give Preflight the .gdi file.", e);
         } catch (org.apache.commons.compress.MemoryLimitException | OutOfMemoryError e) {
             throw new Job.Problem("This archive needs more memory than Preflight has.", "Unpack it first, then give Preflight the .gdi file.", e);
         } catch (IOException e) {
-            throw damaged(in, tmp, e);
+            String m = String.valueOf(e.getMessage());
+            if (m.startsWith("Unsupported compression method") || m.contains("not yet supported") || m.contains("compression method"))
+                throw new Job.Problem("This archive is packed in a way that Preflight can't read.", "Unpack it first, then give Preflight the .gdi file.", e);
+            throw damaged(name, tmp, e);
         }
-        return tmp;
     }
 
-    private static File fromZip(File in, File tmp, Job job) throws IOException, Job.Problem {
-        try (ZipFile z = new ZipFile(in)) {
-            ZipEntry best = null;
-            for (Enumeration<? extends ZipEntry> l = z.entries(); l.hasMoreElements(); ) {
-                ZipEntry e = l.nextElement();
-                if (!e.isDirectory() && (best == null || better(e.getName(), e.getSize(), best.getName(), best.getSize()))) best = e;
-            }
-            if (best == null || !usable(best.getName())) throw nothing(in);
-            try (InputStream s = z.getInputStream(best)) { copy(s, best.getSize(), tmp, job); }
-        } catch (IOException e) {
-            throw damaged(in, tmp, e);
+    private static boolean unpack(List<Item> l, File tmp, Job job, int depth) throws IOException, Job.Problem {
+        l.sort(Comparator.comparingLong(Item::size).reversed());
+        for (Item i : l) if (i.track3()) {
+            try (InputStream s = i.source.open()) { copy(s, i.size, tmp, job); }
+            return true;
         }
-        return tmp;
+        if (depth < 4) for (Item i : l) if (archive(i.name) && inner(i, tmp, job, depth)) return true;
+        for (Item i : l) if (usable(i.name)) {
+            try (InputStream s = i.source.open()) { copy(s, i.size, tmp, job); }
+            return true;
+        }
+        return false;
+    }
+
+    /** the same from an archive inside an archive */
+    private static boolean inner(Item a, File tmp, Job job, int depth) throws IOException, Job.Problem {
+        boolean zip = a.name.toLowerCase(Locale.ROOT).endsWith(".zip");
+        if (zip) try (InputStream raw = a.source.open(); Counter c = new Counter(raw); ZipInputStream z = new ZipInputStream(c, StandardCharsets.ISO_8859_1)) {
+            for (ZipEntry e; (e = z.getNextEntry()) != null; ) {        // straight from one into the other, so that it takes no room on the drive
+                Job.check(job);
+                if (e.isDirectory() || !TRACK3.matcher(base(e.getName())).matches()) continue;
+                copy(z, -1, tmp, new Part(job, c, a.size));
+                return true;
+            }
+        } catch (ZipException | IllegalArgumentException e) { /* some kinds of .zip can only be read as a file */ }
+        Path parent = tmp.getAbsoluteFile().toPath().getParent(), p = Files.createTempFile(parent, ".preflight-", zip ? ".zip" : ".7z");
+        try {
+            Runner.room(parent, (a.size >> 20) + (a.size > 64 << 20 ? 1300 : 0));       // (a small one can't have the track in it)
+            try (InputStream s = a.source.open()) { copy(s, a.size, p.toFile(), job); }
+            return unpack(p.toFile(), base(a.name), tmp, job, depth + 1);
+        } finally { Files.deleteIfExists(p); }
+    }
+
+    /** counts what is read from the inner archive: its files don't always say how long they are */
+    private static final class Counter extends java.io.FilterInputStream {
+        long at;
+        Counter(InputStream in) { super(in); }
+        @Override public int read() throws IOException { int c = in.read(); if (c >= 0) at++; return c; }
+        @Override public int read(byte[] b, int o, int n) throws IOException { int k = in.read(b, o, n); if (k > 0) at += k; return k; }
+    }
+    private record Part(Job job, Counter c, long size) implements Job {
+        @Override public void start(Step s) { }
+        @Override public void progress(Step s, long done, long total) { job.progress(s, c.at, size); }
+        @Override public void done(Step s, String a) { }
+        @Override public void skipped(Step s, String a) { }
+        @Override public boolean cancelled() { return job.cancelled(); }
     }
 
     /** reading the archive failed: say so, unless it was the disk that is full or the run was stopped */
-    private static Job.Problem damaged(File in, File tmp, IOException e) throws IOException {
+    private static Job.Problem damaged(String name, File tmp, IOException e) throws IOException {
         if (e instanceof java.io.InterruptedIOException || tmp.getAbsoluteFile().getParentFile().getUsableSpace() < 32L << 20) throw e;
-        return new Job.Problem(in.getName() + " can't be unpacked. It may be damaged or cut short.",
+        return new Job.Problem(name + " can't be unpacked. It may be damaged or cut short.",
             "Download it again, or unpack it yourself and give Preflight the .gdi file.", e);
     }
 
@@ -119,15 +183,17 @@ final class Input {
     }
 
     private static String base(String n) { return n.substring(Math.max(n.lastIndexOf('/'), n.lastIndexOf('\\')) + 1); }
-    private static boolean usable(String n) { return base(n).toLowerCase(Locale.ROOT).matches(".*\\.(bin|iso|raw)"); }
-
-    /** track03 before anything else, then the largest track */
-    private static boolean better(String a, long an, String b, long bn) {
-        boolean at = TRACK3.matcher(base(a)).matches(), bt = TRACK3.matcher(base(b)).matches();
-        if (at != bt) return at;
-        if (usable(a) != usable(b)) return usable(a);
-        return an > bn;
+    private static boolean archive(String n) { return n.toLowerCase(Locale.ROOT).matches(".*\\.(7z|zip)"); }
+    /** whether it has to be unpacked first, which takes time and room */
+    static boolean packed(File f) {
+        if (!f.isDirectory()) return archive(f.getName());
+        for (File x : list(f)) {
+            if (TRACK3.matcher(x.getName()).matches()) return false;
+            for (File y : list(x)) if (TRACK3.matcher(y.getName()).matches()) return false;
+        }
+        return true;
     }
+    private static boolean usable(String n) { return base(n).toLowerCase(Locale.ROOT).matches(".*\\.(bin|iso|raw)"); }
 
     private static void copy(InputStream in, long size, File out, Job job) throws IOException {
         byte[] b = new byte[1 << 20];

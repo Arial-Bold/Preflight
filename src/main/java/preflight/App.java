@@ -347,7 +347,7 @@ final class App {
     }
 
     private void work(File in, File out, boolean disc) {
-        int[] from = share(in.getName().toLowerCase(Locale.ROOT).matches(".*\\.(7z|zip)"), disc);
+        int[] from = share(Input.packed(in), disc);
         Job job = new Job() {
             private long shown;
             @Override public void start(Step s) {

@@ -45,7 +45,7 @@ final class Runner {
         Path tmp = Files.createTempFile(parent, ".preflight-", ".tmp"), work = null;
         try {
             job.start(Job.Step.TRACK);
-            boolean packed = in.isFile() && in.getName().toLowerCase(java.util.Locale.ROOT).matches(".*\\.(7z|zip)");
+            boolean packed = Input.packed(in);
             room(parent, (packed ? 1300L : 0) + (withDisc ? 450 : 40));
             File trackFile = Input.track(in, tmp.toFile(), job);
             try (Track track = new Track(trackFile)) {
@@ -167,7 +167,7 @@ final class Runner {
         Files.write(p, data);
     }
 
-    private static void room(Path p, long mb) throws IOException, Job.Problem {
+    static void room(Path p, long mb) throws IOException, Job.Problem {
         long have = Files.getFileStore(p).getUsableSpace() >> 20;
         if (have > 0 && have < mb)
             throw new Job.Problem(String.format("There isn't enough room: %,d MB are free, %,d MB are needed.", have, mb),
