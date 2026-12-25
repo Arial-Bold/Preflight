@@ -228,7 +228,7 @@ final class App {
         boolean busy = worker != null;
         if (game == null) {
             gameTitle.setText("Drop your copy of the game here");
-            gameDetail.setText("or choose the .7z, .zip or .gdi file. It has to be V1.006 (11.09.2001), the first GDI dump.");
+            gameDetail.setText("or choose the .7z, .zip or .gdi file. It has to be V1.006 (11.09.2001), the last GDI dump.");
         } else {
             gameTitle.setText(answers.containsKey(Job.Step.PROGRAM) ? "Propeller Arena " + answers.get(Job.Step.PROGRAM) : capital(Input.kind(game)));
             gameDetail.setText(game.getName());
@@ -422,7 +422,7 @@ final class App {
         line(card, true, "The program’s tables and texts", null);
         if (r.discFiles() > 0) line(card, true, "The disc’s files", String.format("%,d files", r.discFiles()));
         if (r.differing().isEmpty()) line(card, true, "Checked after saving", null);
-        else line(card, false, r.differing().size() + " of the disc’s files are not as in the first GDI dump", "see the details");
+        else line(card, false, r.differing().size() + " of the disc’s files are not as in the last GDI dump", "see the details");
         JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         row.setOpaque(false);
         row.setAlignmentX(Component.LEFT_ALIGNMENT);

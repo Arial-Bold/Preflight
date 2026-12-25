@@ -115,7 +115,7 @@ final class Runner {
         byte[] p = track.read(e.lba() - Track.BASE, e.size());
         if (p.length != PROGRAM_SIZE || !hex(sha().digest(p)).equals(PROGRAM_SHA256))
             throw new Job.Problem("This is another build of Propeller Arena (" + iso.version + ", " + iso.date + "), or its program is damaged.",
-                "The source belongs to V1.006 of 11 September 2001, the first GDI dump. It would not match this one.");
+                "The source belongs to V1.006 of 11 September 2001, the last GDI dump. It would not match this one.");
         return p;
     }
 

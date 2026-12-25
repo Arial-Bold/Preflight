@@ -1,4 +1,4 @@
-Give Preflight your own copy of Propeller Arena (Dreamcast prototype V1.006, the first GDI dump) and it writes the game's program as C source code.
+Give Preflight your own copy of Propeller Arena (Dreamcast prototype V1.006, the last GDI dump) and it writes the game's program as C source code.
 
 | Computer | Download |
 |---|---|
@@ -13,4 +13,4 @@ Unpack it and open it. The first start needs one extra step because the apps are
 
 The app does not contain the game's files and does not download them.
 
-**Which copy it needs:** `Propeller Arena Dreamcast V1.006(11.09.2001 prototype) first GDI`. Other builds are turned away.
+**Which copy it needs:** V1.006 of 11 September 2001, the last GDI dump. Other builds are turned away.
