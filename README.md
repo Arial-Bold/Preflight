@@ -31,7 +31,7 @@ Preflight checks that it is the right game and the right build, writes the sourc
 
 ## Which copy it needs
 
-Propeller Arena V1.006, the prototype of 11 September 2001, from the first GDI dump. The archive it was shared in is named `Propeller Arena Dreamcast V1.006(11.09.2001 prototype) first GDI.7z`. Preflight turns every other build away. To check a copy yourself: the program file on the disc, `1ST_READ.BIN`, is 2,571,400 bytes long and has the SHA-256 `b61d9a8e492ca37f02cab6b946941f28f6bc9227ed6fa816e34391795ca0fb09`.
+Propeller Arena V1.006, the prototype of 11 September 2001, from the last GDI dump. The archive it was shared in is named `Propeller Arena Dreamcast V1.006(11.09.2001 prototype) first GDI.7z`. Preflight turns every other build away. You can download the correct file here: https://www.sega-dreamcast-info.com/en/unreleased-propeller-arena-dreamcast-download
 
 There is also a command line: `java -jar preflight.jar GAME FOLDER [--no-disc-files]`.
 
