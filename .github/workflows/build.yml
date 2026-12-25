@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, name: Preflight-mac-apple-silicon }
+          - { os: macos-15, name: Preflight-mac-apple-silicon }
           - { os: macos-15-intel, name: Preflight-mac-intel }
           - { os: windows-latest, name: Preflight-windows }
     runs-on: ${{ matrix.os }}
