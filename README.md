@@ -25,11 +25,13 @@ The apps are not signed with a paid developer certificate, so the first start ne
 
 1. Drop your copy of the game on the window. Any of these works: the `.7z` or `.zip` it came in, the `.gdi`, the folder with the tracks, or `track03.bin` itself.
 2. Choose where to save.
-3. Click **Start**.
+3. Click **Get Source**.
 
 Preflight checks that it is the right game and the right build, writes the source, takes the game's data from your copy, and checks what it saved. Unpacking a `.7z` takes the longest, a few minutes. You need about 1.8 GB of free space while it runs; the finished folder is about 430 MB, or 25 MB without the disc's files.
 
-It only accepts the V1.006 prototype (the first GDI dump). The program file on that disc has the SHA-256 `b61d9a8e492ca37f02cab6b946941f28f6bc9227ed6fa816e34391795ca0fb09`.
+## Which copy it needs
+
+Propeller Arena V1.006, the prototype of 11 September 2001, from the first GDI dump. The archive it was shared in is named `Propeller Arena Dreamcast V1.006(11.09.2001 prototype) first GDI.7z`. Preflight turns every other build away. To check a copy yourself: the program file on the disc, `1ST_READ.BIN`, is 2,571,400 bytes long and has the SHA-256 `b61d9a8e492ca37f02cab6b946941f28f6bc9227ed6fa816e34391795ca0fb09`.
 
 There is also a command line: `java -jar preflight.jar GAME FOLDER [--no-disc-files]`.
 
@@ -61,6 +63,8 @@ On your own computer, with a JDK 17 or newer:
 ```
 packaging/build.sh        the app for this computer, in build/dist
 packaging/build.sh jar    only the .jar, in build/app
+packaging/build.sh both JDK    on an Intel Mac: also the app for Apple silicon, in build/dist-arm64
+                               (JDK is the Contents/Home of a JDK for Apple silicon)
 ```
 
 If you change the source and want to pack it again:
@@ -71,6 +75,6 @@ java -jar build/app/preflight.jar --seal GAME "Propeller Arena source" src/main/
 
 ## Rights
 
-Propeller Arena belongs to Sega. This project is not connected with Sega or AM2, and neither has approved it. The app's own code is under the MIT licence (`LICENSE`); the libraries and fonts it uses are listed in `docs/THIRD-PARTY.md`.
+Propeller Arena belongs to Sega. This project is not connected with Sega or AM2, and neither has approved it. The app's own code is under the MIT licence (`LICENSE`); the libraries it uses are listed in `docs/THIRD-PARTY.md`.
 
 Decompilation and app by Arial-Bold on GitHub.

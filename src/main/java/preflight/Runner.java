@@ -54,7 +54,7 @@ final class Runner {
                 job.start(Job.Step.PROGRAM);
                 Iso iso = new Iso(track);
                 byte[] program = program(track, iso);
-                job.done(Job.Step.PROGRAM, iso.version + " confirmed");
+                job.done(Job.Step.PROGRAM, iso.version);
 
                 job.start(Job.Step.SOURCE);
                 Map<String, byte[]> source = Vault.open(program);

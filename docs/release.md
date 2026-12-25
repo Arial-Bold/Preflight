@@ -12,3 +12,5 @@ Unpack it and open it. The first start needs one extra step because the apps are
 - **Mac:** open it once, then System Settings > Privacy & Security > Open Anyway
 
 The app does not contain the game's files and does not download them.
+
+**Which copy it needs:** `Propeller Arena Dreamcast V1.006(11.09.2001 prototype) first GDI`. Other builds are turned away.

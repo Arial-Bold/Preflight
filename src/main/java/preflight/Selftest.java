@@ -39,9 +39,8 @@ final class Selftest {
                 Files.deleteIfExists(t.toPath());
             }
 
-            for (String r : new String[] {"source.pf", "icon-16.png", "icon-256.png", "fonts/B612-Regular.ttf", "fonts/B612Mono-Regular.ttf"})
+            for (String r : new String[] {"source.pf", "icon-16.png", "icon-256.png"})
                 try (InputStream in = Selftest.class.getResourceAsStream(r)) { check(in != null && in.read() >= 0, r); }
-            check(Look.TEXT.getFamily().startsWith("B612") && Look.MONO.getFamily().startsWith("B612"), "the fonts");
             System.out.println("All right.");
             return 0;
         } catch (Exception | Error e) {

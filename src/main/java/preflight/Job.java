@@ -1,12 +1,14 @@
 package preflight;
 
-/** What a run reports while it works: one line of the checklist after the other. */
+/** What a run reports while it works: one step after the other. */
 interface Job {
     enum Step {
-        FILE("Game file"), TRACK("Data track"), PROGRAM("Program"), SOURCE("Source code"),
-        IMAGE("Program data"), DISC("Disc files"), CHECK("Cross-check");
-        final String title;
-        Step(String title) { this.title = title; }
+        FILE("Game file", "Looking at your copy of the game"), TRACK("Data track", "Taking the data track out of it"),
+        PROGRAM("Program", "Checking which build it is"), SOURCE("Source code", "Writing the source code"),
+        IMAGE("Program data", "Writing the program’s tables and texts"), DISC("Disc files", "Copying the disc’s files"),
+        CHECK("Cross-check", "Checking what was saved");
+        final String title, doing;
+        Step(String title, String doing) { this.title = title; this.doing = doing; }
     }
 
     void start(Step s);
