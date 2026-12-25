@@ -50,7 +50,7 @@ It is the Dreamcast game only. There are no fixes, no additions and nothing for 
 
 A program cannot turn machine code into this source on its own. The decompilation was done once, partly by hand, and compared with the original function by function. Preflight carries the finished source in `source.pf`, locked with a key that is worked out from the whole of the game's program file. Without your copy of the game, neither the app nor anyone else can read it. The game's data (its tables, texts, models, textures and sound) is not in the app at all; it is taken from your copy.
 
-Every function was compared with the original's machine code in 1,729,643 trials. 9,271 of the 9,449 functions do what the original does as far as those trials show. The remaining 178 could not be compared fully, or have a difference that has not been traced.
+Every function was compared with the original's machine code in 1,750,808 trials. 9,285 of the 9,449 functions do what the original does as far as those trials show. The remaining 164 could not be compared fully, or have a difference that has not been traced.
 
 ## Build it yourself
 
