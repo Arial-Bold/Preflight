@@ -1,0 +1,6 @@
+build/
+*.7z
+*.gdi
+track*.bin
+Propeller Arena source*/
+.DS_Store
