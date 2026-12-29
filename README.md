@@ -23,7 +23,7 @@ The apps are not signed with a paid developer certificate, so the first start ne
 
 ## Use it
 
-1. Drop your copy of the game on the window. Any of these works: the `.7z` or `.zip` it came in, the `.gdi`, the folder with the tracks, or `track03.bin` itself.
+1. Drop your copy of the game on the window. Any of these works: the `.7z` or `.zip` it came in (also a `.zip` inside a `.7z`, no need to unpack anything), the `.gdi`, the folder with the tracks, or `track03.bin` itself.
 2. Choose where to save.
 3. Click **Get Source**.
 
@@ -31,7 +31,7 @@ Preflight checks that it is the right game and the right build, writes the sourc
 
 ## Which copy it needs
 
-Propeller Arena V1.006, the prototype of 11 September 2001, from the last GDI dump. The archive it was shared in is named `Propeller Arena Dreamcast V1.006(11.09.2001 prototype) first GDI.7z`. Preflight turns every other build away. You can download the correct file here: https://www.sega-dreamcast-info.com/en/unreleased-propeller-arena-dreamcast-download
+Propeller Arena V1.006, the prototype of 11 September 2001, the last GDI dump of the game. Its archive is named `Propeller Arena Dreamcast V1.006(11.09.2001 prototype) first GDI.7z`; despite the "first" in that name, it is the last one. Preflight turns every other build away. To check a copy yourself: the program file on the disc, `1ST_READ.BIN`, is 2,571,400 bytes long and has the SHA-256 `b61d9a8e492ca37f02cab6b946941f28f6bc9227ed6fa816e34391795ca0fb09`.
 
 There is also a command line: `java -jar preflight.jar GAME FOLDER [--no-disc-files]`.
 
@@ -77,5 +77,4 @@ java -jar build/app/preflight.jar --seal GAME "Propeller Arena source" src/main/
 
 Propeller Arena belongs to Sega. This project is not connected with Sega or AM2, and neither has approved it. The app's own code is under the MIT licence (`LICENSE`); the libraries it uses are listed in `docs/THIRD-PARTY.md`.
 
-Arial-Bold directed the project, and the code was written with Claude.
-
+Decompilation and app by Arial-Bold on GitHub.

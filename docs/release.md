@@ -14,3 +14,5 @@ Unpack it and open it. The first start needs one extra step because the apps are
 The app does not contain the game's files and does not download them.
 
 **Which copy it needs:** V1.006 of 11 September 2001, the last GDI dump. Other builds are turned away.
+
+**New in 1.0.1:** one mistake in the decompiled source is corrected. It could crash a championship that Shadow or Sol & Ray take part in (`F_0C054A80` in `game/game_core.c`). If you saved the source with 1.0.0, run Preflight again, or change that one line.

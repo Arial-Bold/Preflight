@@ -6,7 +6,7 @@
 #                               JDK is an unpacked macOS JDK for Apple silicon (its Contents/Home), of the same version as the one in use
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION=1.0.0
+VERSION=1.0.1
 rm -rf build
 mkdir -p build/classes build/app
 cp lib/*.jar build/app/
